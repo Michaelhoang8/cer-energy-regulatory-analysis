@@ -18,7 +18,6 @@ An independent analysis using real [Canada Energy Regulator data](https://open.c
 | [Findings](reports/findings.md) | Calculated results, follow-up recommendations and interpretation limits. |
 | [Recorded walkthrough](docs/recordings/walkthrough.mp4) | Continuous automated browser demonstration of the actual report. This is report interaction, not manual development footage. |
 | [Screenshots](docs/screenshots/README.md) | Desktop/mobile browser captures, plus [native Power BI](docs/screenshots/native-powerbi.md) and [Excel views](excel/README.md). |
-| [Role alignment](docs/role-alignment.md) | Concrete artifact links and examples relevant to regulatory data analysis, SQL, GIS and information management. |
 
 ## Sources and scale
 
