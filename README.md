@@ -1,86 +1,63 @@
-# Canadian Energy Regulatory Data Analysis
+# Who noticed the leak?
 
-[![Validate energy analysis](https://github.com/Michaelhoang8/cer-energy-regulatory-analysis/actions/workflows/validate.yml/badge.svg)](https://github.com/Michaelhoang8/cer-energy-regulatory-analysis/actions/workflows/validate.yml)
+[![Checks](https://github.com/Michaelhoang8/cer-energy-regulatory-analysis/actions/workflows/validate.yml/badge.svg)](https://github.com/Michaelhoang8/cer-energy-regulatory-analysis/actions/workflows/validate.yml)
 
-**279,055 daily gas-flow observations · 44 reporting-point combinations · 2,039 incidents · Power BI, Excel, SQL, Python and GIS**
+Pipelines have control rooms full of computers that sound an alarm when something looks wrong. So when a pipe leaks, how often does the alarm catch it? This project answers that with every leak reported to Canada's energy regulator since 2015.
 
-An independent analysis using real [Canada Energy Regulator data](https://open.canada.ca/data/en/dataset/dc343c43-a592-4a27-8ee7-c77df56afb34) and [Natural Resources Canada boundaries](https://open.canada.ca/data/en/dataset/443e98f0-a461-45ab-8fa2-57645b3efbb5). It connects data collection, profiling, reconciliation, spatial assessment and reporting in a reproducible project. The focus is regulatory data quality and interpretation, with original source values and their limitations preserved.
+![A cutaway of the ground with a pipe full of dots, one for each leak. The dots fly up to whoever noticed: staff, an alarm, an outsider or a patrol](docs/leaks.webp)
 
-![Incident reporting map](docs/screenshots/03-incident-map.png)
+Open [`leaks/index.html`](leaks/index.html) in a browser, make your guess and press **Show me**. Click any dot to read about that leak.
 
-## Review the project
+- **Alarms caught 15 leaks in every 100.** People working on site noticed 66, and outsiders such as landowners noticed 12.
+- **Alarms do better when a pipe bursts.** They caught 4 of the 8 burst gas and oil pipes.
+- **Nobody can say how long most leaks ran.** Of 294 reports that give both times, 220 say the leak was found at the very moment it began.
 
-| Deliverable | Contents |
-|---|---|
-| [Offline interactive report](reports/dashboard.html) | Download the repository and open this file in a browser. Selected-point flow/capacity, incident map, quality rules, filters and CSV exports. No server or account required. |
-| [Native Power BI project](powerbi/native/CER_Energy_Analysis.pbip) | Three editable pages, five tables, five relationships and 15 DAX measures. Open in Power BI Desktop and select **Refresh**. |
-| [Excel review workbook](excel/cer-energy-review.xlsx) | Monthly flow calculations, province-level incident review and an editable quality-review queue; native formulas, charts and tables. |
-| [Findings](reports/findings.md) | Calculated results, follow-up recommendations and interpretation limits. |
-| [Recorded walkthrough](docs/recordings/walkthrough.mp4) | Continuous automated browser demonstration of the actual report. This is report interaction, not manual development footage. |
-| [Screenshots](docs/screenshots/README.md) | Desktop/mobile browser captures, plus [native Power BI](docs/screenshots/native-powerbi.md) and [Excel views](excel/README.md). |
+## A trap in the data
 
-## Sources and scale
+The file starts in 2008, and my first answer was 7 in 100. That was wrong. Before 2015, alarms are named in only 2 of 731 reports, and from 2015 they're named every year. The form almost certainly changed. Counting the old years would have made alarms look half as good as they are, so they're left out, and [a test](tests/test_leaks.py) checks the reason still holds.
 
-| Source | Snapshot and role |
-|---|---|
-| [CER pipeline throughput and capacity](https://open.canada.ca/data/en/dataset/dc343c43-a592-4a27-8ee7-c77df56afb34) | Seven daily natural-gas systems: NGTL, Canadian Mainline, Foothills, Alliance, Westcoast, TQM and M&NP. 279,055 observations, 2006-01-01 through 2026-09-30. |
-| Brunswick gas series, same catalogue | 206 monthly observations retained separately and excluded from daily coverage. |
-| [CER comprehensive incident publication](https://open.canada.ca/data/en/dataset/7dffedc4-23fa-440c-a36d-adf5a6cc09f1) | 2,039 distinct incidents; latest reported date 2026-10-22. Contains multiple energy products and regulated facilities. |
-| [CER incident-map extract](https://www.cer-rec.gc.ca/open/incident/pipeline-incidents-data.csv) | Independently published file reconciled to the comprehensive extract by Incident Number. All 2,039 IDs and compared fields match. |
-| NRCan province boundaries | 114 generalized polygon parts, grouped into 13 provinces/territories, in EPSG:4326. No licensed pipeline-route geometry is redistributed. |
-| Historical CER methodology PDF | Optional unstructured-source extraction with six paraphrased rules and page-level provenance; [separate terms and reproducibility notes](docs/methodology-source.md). |
+## Also in here
 
-The reviewed snapshot was retrieved on **24 November 2026**. Original CSV/GeoJSON bytes, source URLs, hashes and encoding profiles are retained under `data/source`. Published files contain real observations, not synthetic portfolio data.
+**How full are the pipes?** 279,055 daily readings from seven gas pipelines, plus a map of all 2,039 incidents. Open [`reports/dashboard.html`](reports/dashboard.html).
 
-## What the analysis handles
+![Gas moved each month at one place on a pipeline, compared with the room in the pipe](docs/flow.png)
 
-- **Frequency and grain:** daily observations are separated from the monthly Brunswick feed. Monthly model rows preserve daily counts and paired measurement sums.
-- **Missing data:** 7,842 missing capacity values and 1,602 missing throughput values remain missing. Utilization uses matched dates with finite throughput and positive capacity.
-- **Interpretation:** 12,891 observations exceed published estimated capacity; five throughput observations are negative. They remain visible for review rather than being clipped, silently removed or labelled breaches.
-- **Metadata quality:** the gas dictionary mixes volumetric and energy units in a description; the incident dictionary reverses coordinate descriptions. Original metadata and the chosen interpretation are documented.
-- **Reconciliation:** incident IDs, selected fields and normalized reporting dates are compared across two official publications. Unknown province labels are preserved consistently, including a published Maine record.
-- **GIS:** 1,996 incident locations match the reported Canadian province in the generalized polygons; 43 receive another review status. Approximate points and simplified borders do not establish a location error.
+**An Excel workbook** with live formulas. Change the yellow cells to count a different set of leaks, or pick any place on any pipe. [Download it](excel/pipes-and-leaks.xlsx).
 
-For the default **NGTL East Gate / 2025** view, 365 daily observations produce **104.13% capacity-weighted utilization**. CER explains that reported capacity is estimated and can be exceeded. This result is not a regulatory compliance finding. The report does not add interconnected measurement points into a misleading network throughput total. [CER's explanation](https://www.cer-rec.gc.ca/en/data-analysis/facilities-we-regulate/look-pipeline-flow-capacity/natural-pipeline-flow-capacity.html).
+**A Power BI report** with three pages and 15 measures. Open [`powerbi/native/CER_Energy_Analysis.pbip`](powerbi/native/CER_Energy_Analysis.pbip) in Power BI Desktop and press Refresh. [More screenshots](docs/screenshots/native-powerbi.md).
 
-![Selected-point gas flow and capacity](docs/screenshots/01-flow-capacity.png)
+![The Power BI report open in Power BI Desktop](docs/screenshots/08-powerbi-flow.png)
 
-## Reproduce the analysis
+## Run it
 
-The core build uses **Python 3.13 and its standard library**. All required data inputs are included; a normal rebuild works offline. The optional PDF and Excel builders have separate dependencies documented below.
+You need Python 3.13, with nothing to install. All the data is included.
 
-```bash
-python scripts/verify_source.py
-python src/build.py
-python src/build_powerbi.py
+```sh
+python scripts/verify_source.py     # are the source files intact?
+python src/build.py                 # database, tables and dashboard
+python -m leaks.data                # pull out the leaks
+python -m leaks.build               # rebuild the page
+python src/build_powerbi.py         # rebuild the Power BI project
 python -m unittest discover -s tests -v
-python src/compare_powerbi.py
-python scripts/verify_evidence.py
-python scripts/verify_excel.py
 ```
 
-The pipeline creates `data/energy.sqlite` locally, with raw daily measurements, source-row lineage, conflicting-key quarantine, incident audit records and SQL reporting views. Generated databases are excluded from Git. The five model CSVs form a two-fact star schema; `FactFlow` contains 9,171 monthly point groups and `FactIncident` contains 2,039 incident records.
+The workbook needs one extra: `pip install openpyxl`, then `python scripts/build_workbook.py`.
 
-Power BI imports embedded CSV snapshots through Power Query, avoiding machine-specific file paths. Rates are guarded by `HASONEVALUE(DimPoint[PointId])`; aggregate record counts can be viewed across points, while mean rates and utilization remain blank for multiple points. See [model and native-engine verification](powerbi/README.md).
+[Automated checks](.github/workflows/validate.yml) do all of this on Windows and Linux. They count the leaks a second time in SQL, compare Power BI's own results with Python's, and fail if a rebuilt file differs.
 
-For candidate updates, use `python scripts/fetch_sources.py`. It writes to a separate candidate directory rather than replacing reviewed inputs. Profile, reconcile and review the candidate before promotion. The [governance notes](docs/governance.md) describe source lifecycle, access scope, retention and retrieval.
+<details>
+<summary>Good to know</summary>
 
-Optional artifact workflows:
+- These are pipelines that cross a provincial or national border. Pipelines inside one province have their own regulator.
+- Most leaks happen at stations, where staff are around, and many are tiny. A small leak may never trip an alarm.
+- The counts can't rank companies, because the file doesn't say how much pipe each one runs.
+- Twelve of the 20 burst pipes carried water or paper pulp for one mill. They count under "All leaks" but not under the pipe and burst buttons.
+- A pipe can be "over 100% full". The capacity is an estimate, so that isn't a rule broken.
+- 7,842 days have no capacity and 1,602 have no flow. They stay blank and are never treated as zero.
+- The two incident files the regulator publishes agree on all 2,039 incidents. 43 of them sit outside the province the report names, or too close to the border to tell.
 
-- [Excel](excel/README.md): `scripts/build_excel.mjs`, using `@oai/artifact-tool`. The shipped workbook is ready to review; rebuilding it requires that runtime.
-- [Methodology extraction](docs/methodology-source.md): `src/extract_methodology.py`, with `requirements-source.txt`. Full source PDF and full extracted text are excluded from Git under separate reproduction terms; the pinned URL/hash and derived rule evidence are provided.
-- Browser evidence: install `requirements-media.txt`, an appropriate Playwright browser and FFmpeg, then run `python scripts/capture_report.py`.
+More detail: [methods](docs/methodology.md), [findings](reports/findings.md), [how the data is looked after](docs/governance.md), [Power BI model](powerbi/README.md).
 
-## Verification
+</details>
 
-- **31 tests** cover source encoding, null/zero denominators, signed flows, duplicate/conflicting keys, calendar gaps, province normalization, spatial holes/boundaries, model relationships and totals.
-- **44 native Power BI checks** reconcile 783 point/year groups, 144 province/year groups and all 15 measures with independently generated SQL/Python results. [Results](reports/powerbi_validation_results.json).
-- **76 Excel checks** verify formulas, weighted totals, edited review statuses and missing/zero denominators. The saved workbook contains 201 formulas, three tables and two charts. [Evidence](reports/excel_validation.json). It was calculated and rendered with the artifact engine; desktop Microsoft Excel was not executed.
-- **Seven browser capture checks** verify displayed values; seven actual browser screenshots and a continuous walkthrough have a [capture manifest](docs/recordings/capture_manifest.json).
-- GitHub Actions rebuilds the analysis on Windows and Linux, checks generated outputs and validates evidence hashes. Native Desktop execution is a separate local validation whose saved results are reconciled in CI.
-
-## Scope and licence
-
-This independent portfolio project does not imply Government of Canada employment, endorsement or access to internal CER systems. Incident counts have no exposure denominator and are not company safety rankings. Flow and incident reporting populations are not treated as a causal join. Read the [methodology](docs/methodology.md) before interpreting either.
-
-**Contains information licensed under the Open Government Licence – Canada.** [Data licence](https://open.canada.ca/en/open-government-licence-canada/). Code is [MIT licensed](LICENSE); source data and the historical methodology document retain their separate terms.
+Data: [incidents](https://open.canada.ca/data/en/dataset/7dffedc4-23fa-440c-a36d-adf5a6cc09f1) and [gas flow](https://open.canada.ca/data/en/dataset/dc343c43-a592-4a27-8ee7-c77df56afb34) from the Canada Energy Regulator, [boundaries](https://open.canada.ca/data/en/dataset/443e98f0-a461-45ab-8fa2-57645b3efbb5) from Natural Resources Canada, downloaded on 24 November 2026. Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada/). Not affiliated with either. The code is [MIT licensed](LICENSE). Typefaces: Grandstander and Atkinson Hyperlegible Next (SIL Open Font License).

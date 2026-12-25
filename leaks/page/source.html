@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who noticed the leak?</title>
+<style>
+@font-face{font-family:Show;src:url(data:font/woff2;base64,@@SHOW@@) format("woff2");font-weight:100 900}
+@font-face{font-family:Text;src:url(data:font/woff2;base64,@@TEXT@@) format("woff2");font-weight:200 800}
+:root{--sky:#a9e1ff;--grass:#48a84c;--soil:#573222;--deep:#3c2116;--ink:#17324a;--gas:#ffd338;--oil:#ff6fae;--other:#fff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sky);color:var(--ink);font:450 1.14rem/1.5 Text,sans-serif}
+h1,h2{font-family:Show,sans-serif;font-weight:800;line-height:1;margin:0;letter-spacing:-.025em;text-wrap:balance}
+h1{font-size:clamp(3.1rem,7.6vw,6.9rem)}
+h2{font-size:clamp(2.1rem,4.4vw,3.6rem)}
+.in{max-width:1400px;margin:auto;padding:0 clamp(16px,4vw,48px)}
+.top{padding-top:clamp(22px,3.6vw,48px);display:grid;grid-template-columns:1.3fr 1fr;gap:20px clamp(24px,5vw,80px);align-items:end}
+.top p{font-size:1.25rem;margin:.7rem 0 0;max-width:46ch;text-wrap:pretty}
+.ask{background:#fff;border-radius:22px;padding:20px 24px 22px}
+.ask label{font:700 1.45rem/1.15 Show;display:block;letter-spacing:-.01em}
+.ask output{font:800 3rem/1 Show}
+.row{display:flex;gap:18px;align-items:center}
+input[type=range]{width:100%;height:46px;margin:0;accent-color:var(--ink)}
+button{font:700 1.12rem/1.15 Show;min-height:52px;padding:11px 21px;border-radius:99px;border:3px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
+button:hover,button[aria-pressed=true]{background:var(--ink);color:#fff}
+.go{background:var(--ink);color:#fff}
+.go:hover{background:#0b1c2b}
+:focus-visible{outline:4px solid #d0227a;outline-offset:3px}
+#verdict{font:750 clamp(1.5rem,2.6vw,2.2rem)/1.12 Show;letter-spacing:-.015em;margin:0;min-height:4.5em;display:flex;align-items:end;text-wrap:balance}
+.views{display:flex;flex-wrap:wrap;gap:9px;margin:26px 0 0}
+.views button{min-height:48px;padding:9px 17px;font-size:1.05rem}
+#land{position:relative;margin-top:8px;display:grid;grid-template-columns:2.5fr 1.05fr 1.1fr 1fr 1fr}
+.plot{display:flex;flex-direction:column}
+.fig{padding:0 10px;display:flex;align-items:flex-end;gap:12px;justify-content:center;height:236px;position:relative}
+.fig svg{height:172px;width:auto;flex:none;display:block}
+.sign{padding-bottom:18px;line-height:1.12;font-weight:600;max-width:190px}
+.sign b{display:block;font:800 3.3rem/.95 Show;letter-spacing:-.03em}
+.plot:not(:first-child) .fig{flex-direction:column;align-items:center;justify-content:flex-end;gap:0;height:330px}
+.plot:not(:first-child) .sign{text-align:center;padding-bottom:2px}
+.soil{background:var(--soil);border-top:16px solid var(--grass);flex:1;min-height:250px}
+#pipe{grid-column:1/-1;background:var(--soil);padding:0 0 26px}
+#pipe div{background:#c9d6de;border-block:7px solid #8da2af;transition:background .4s}
+#dots{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.under{background:var(--deep);color:#fff;padding:26px 0 40px}
+#key{display:flex;flex-wrap:wrap;gap:8px 26px;font-weight:600}
+#key span::before{content:"";display:inline-block;width:.85em;height:.85em;border-radius:50%;background:var(--c);margin-right:.45em;vertical-align:-.06em}
+#card{margin-top:20px;display:grid;grid-template-columns:1fr 1.4fr;gap:10px 44px;min-height:150px}
+#card h3{font:750 2rem/1.05 Show;margin:0;letter-spacing:-.02em}
+#card p{margin:.25rem 0}
+section{padding:clamp(44px,6vw,86px) 0}
+.grass{background:var(--grass);color:#06210b}
+.grass p{max-width:62ch;font-size:1.2rem}
+.bar{display:flex;height:92px;margin:26px 0 12px;border-radius:14px;overflow:hidden}
+.bar i{display:block}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 26px;margin:0;padding:0;list-style:none}
+.legend li{border-left:12px solid var(--c);padding-left:12px;font-weight:600;line-height:1.25}
+.legend b{display:block;font:800 1.9rem/1 Show}
+.white{background:#fff}
+.old{background:var(--gas)}
+.old p{max-width:62ch;font-size:1.2rem}
+.causes{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:9px}
+.causes li{display:grid;grid-template-columns:minmax(150px,270px) 1fr;gap:16px;align-items:center;font-weight:600}
+.causes div{background:var(--soil);color:#fff;border-radius:0 99px 99px 0;padding:9px 16px;font:750 1.25rem/1 Show;text-align:right;min-width:62px}
+footer{padding:34px 0 54px;background:#fff;border-top:3px solid var(--ink)}
+footer p{max-width:80ch;margin:.5rem 0}
+a{color:inherit}
+@media(max-width:860px){#verdict{min-height:0!important}.top{grid-template-columns:1fr}#land{grid-template-columns:1fr}.plot .fig,.plot:not(:first-child) .fig{flex-direction:row;height:150px;justify-content:flex-start;align-items:flex-end;padding:0 16px;gap:16px}.fig svg{height:126px}.sign,.plot:not(:first-child) .sign{text-align:left;padding-bottom:16px}.sign b{font-size:2.7rem}.soil{min-height:44px}.soil,.fig{background-clip:padding-box}#card{grid-template-columns:1fr}.causes li{grid-template-columns:1fr;gap:3px}}
+</style>
+<div class="in top">
+<div><h1>Who noticed the leak?</h1><p id="lead"></p></div>
+<div class="ask" id="ask"><label for="guess">Out of every 100 leaks, how many did the control room’s alarms catch?</label><div class="row"><input type="range" id="guess" min="0" max="100" value="50"><output for="guess" id="gv">50</output></div><button class="go" id="show">Show me</button></div>
+<div id="after" hidden><p id="verdict" aria-live="polite"></p><div class="views" id="views"></div></div>
+</div>
+<div id="land">
+<div class="plot"><div class="fig" data-f="staff"><svg viewBox="0 0 120 172"><path d="M38 172V112h44v60H64v-40h-8v40Z" fill="#26476b"/><path d="M30 118V74q0-16 18-16h24q18 0 18 16v44Z" fill="#ff8a1f"/><path d="M44 58v60M76 58v60" stroke="#fff36b" stroke-width="7"/><path d="M30 92h60" stroke="#fff36b" stroke-width="7"/><path d="M33 72 16 104l20 12" fill="none" stroke="#ff8a1f" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M87 72l14 26-24 10" fill="none" stroke="#ff8a1f" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><rect x="36" y="99" width="38" height="25" rx="3" fill="#17324a" transform="rotate(-6 55 111)"/><circle cx="60" cy="38" r="19" fill="#a8693f"/><path d="M37 33q1-24 23-24t23 24Z" fill="#fff"/><path d="M32 33h56" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M60 9v13" stroke="#cfdbe3" stroke-width="6"/></svg><div class="sign"><b></b>Someone working there</div></div><div class="soil"></div></div>
+<div class="plot"><div class="fig" data-f="alarm"><div class="sign"><b></b>An alarm in the control room</div><svg viewBox="0 0 170 172"><path d="M10 118h150v14H10zM24 132h12v40H24zM134 132h12v40h-12z" fill="#7b4a2c"/><rect x="26" y="34" width="118" height="74" rx="7" fill="#17324a"/><path d="M36 78h22l8-22 14 38 10-24h44" fill="none" stroke="#5dffa9" stroke-width="5" stroke-linejoin="round"/><path d="M76 108h18v10H76z" fill="#17324a"/><path d="M68 34q0-20 17-20t17 20Z" fill="#ef3e36"/><path d="M85 0v7M60 8l6 6M110 8l-6 6" stroke="#ef3e36" stroke-width="5" stroke-linecap="round"/></svg></div><div class="soil"></div></div>
+<div class="plot"><div class="fig" data-f="outsider"><div class="sign"><b></b>A neighbour or other outsider</div><svg viewBox="0 0 170 172"><path d="M44 172v-52h36v52H67v-34h-9v34Z" fill="#6b4aa8"/><path d="M38 124V80q0-16 16-16h16q16 0 16 16v44Z" fill="#d0227a"/><path d="M84 82l22 24" stroke="#d0227a" stroke-width="12" stroke-linecap="round"/><path d="M106 106l24 34" stroke="#17324a" stroke-width="3"/><circle cx="62" cy="44" r="18" fill="#f0c096"/><path d="M34 40q6-8 12-8 0-20 16-20t16 20q8 0 12 8Z" fill="#e0b24a"/><path d="M118 172v-22q-6-2-4-12l-6-8 12 3q22 6 32 2l8-10q4 8-3 16v31h-8v-18h-22v18Z" fill="#f7f0e4"/><path d="M136 137q9-2 14 6-4 10-13 6Z" fill="#8c5a33"/></svg></div><div class="soil"></div></div>
+<div class="plot"><div class="fig" data-f="patrol"><div class="sign"><b></b>A patrol or inspection</div><svg viewBox="0 0 170 172"><path d="M12 150v-34h50l18-28h40q8 0 12 8l12 22q16 2 16 14v18Z" fill="#fff"/><path d="M12 128h148" stroke="#ef3e36" stroke-width="8"/><path d="M84 94h16v22H72zM106 94h13q4 0 6 4l9 18h-28Z" fill="#7fc4e8"/><circle cx="42" cy="150" r="20" fill="#17324a"/><circle cx="42" cy="150" r="8" fill="#c9d6de"/><circle cx="128" cy="150" r="20" fill="#17324a"/><circle cx="128" cy="150" r="8" fill="#c9d6de"/><path d="M92 88v-9h18v9Z" fill="#ff8a1f"/></svg></div><div class="soil"></div></div>
+<div class="plot"><div class="fig" data-f="blank"><div class="sign"><b></b>The file doesn’t say</div><svg viewBox="0 0 150 172"><path d="M68 96h14v76H68z" fill="#7b4a2c"/><rect x="18" y="30" width="114" height="80" rx="6" fill="#9c6238"/><rect x="29" y="40" width="92" height="60" rx="2" fill="#fff"/><path d="M62 60q0-12 13-12t13 11-13 14v7M75 88v2" fill="none" stroke="#17324a" stroke-width="7" stroke-linecap="round"/></svg></div><div class="soil"></div></div>
+<div id="pipe"><div></div></div>
+<canvas id="dots" role="img" aria-label="One dot for each leak, sorted by who noticed it"></canvas>
+</div>
+<div class="under"><div class="in"><div id="key"><span style="--c:var(--gas)">Gas</span><span style="--c:var(--oil)">Oil, fuel and other liquids</span><span style="--c:var(--other)">Anything else</span></div><div id="card" aria-live="polite"></div></div></div>
+<main>
+<section class="grass"><div class="in"><h2>How long did they leak first?</h2><p id="longtext"></p><div class="bar" id="bar" role="img"></div><ul class="legend" id="legend"></ul></div></section>
+<section class="white"><div class="in"><h2>What gave way?</h2><p style="max-width:60ch">What the reports blame. One leak can have more than one cause.</p><ul class="causes" id="causes"></ul></div></section>
+<section class="old"><div class="in"><h2>Why start in 2015?</h2><p>The file goes back to 2008. But in the 731 reports before 2015, an alarm is named only twice. From 2015 on, it’s named every year. The alarms didn’t switch on that January. The form almost certainly changed.</p><p>Count the old reports and alarms look half as good as they are: 7 in 100 instead of 15.</p></div></section>
+</main>
+<footer><div class="in"><p>Every leak reported to the Canada Energy Regulator from 2015 to October 2026. It covers pipelines that cross a provincial or national border. Many are tiny. Staff find most of them partly because most happen at stations where staff work, and a small leak may never trip an alarm. Outsiders are landowners, other companies and the public.</p><p>One paper mill’s water and pulp lines count under “All leaks”, but not under the pipe and burst buttons, where they would drown out the rest.</p><p>These counts can’t rank companies or say how likely a leak is, because the file doesn’t say how much pipe each one runs.</p><p>Data: <a href="https://open.canada.ca/data/en/dataset/7dffedc4-23fa-440c-a36d-adf5a6cc09f1">Canada Energy Regulator, incident data</a>. Contains information licensed under the Open Government Licence – Canada. <a href="../reports/dashboard.html">See how full the pipes are, and a map of every incident</a>.</p></div></footer>
+<script type="module">
+const DATA=@@DATA@@;
+@@CODE@@
+</script>
+</html>

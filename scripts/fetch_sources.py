@@ -25,7 +25,7 @@ def main():
     output.mkdir(parents=True,exist_ok=True)
     def fetch(entry):
         url=entry.get('download_url',entry.get('url'))
-        request=urllib.request.Request(url,headers={'User-Agent':'CER-Energy-Portfolio/1.0'})
+        request=urllib.request.Request(url,headers={'User-Agent':'pipes-and-leaks/1.0'})
         with urllib.request.urlopen(request,timeout=180) as response:
             data=response.read()
         path=output/entry['file']

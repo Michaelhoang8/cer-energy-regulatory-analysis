@@ -5,3 +5,5 @@ data/source/province_layer.json -text
 *.png binary
 *.mp4 binary
 *.xlsx binary
+leaks/leaks.json text eol=lf
+leaks/index.html text eol=lf
